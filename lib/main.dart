@@ -2,12 +2,12 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:bluetooth_printer/payment_preview.dart';
+import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_esc_pos_utils/flutter_esc_pos_utils.dart';
+import 'package:flutter/material.dart' hide Image;
+import 'package:image/image.dart';
 import 'package:print_bluetooth_thermal/post_code.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
-import 'package:image/image.dart' as img;
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal_windows.dart';
 import 'package:bluetooth_printer/payment.dart';
 
@@ -37,7 +37,7 @@ class MyAppState extends State<MyApp> {
     "update info",
   ];
 
-  String _selectSize = "2";
+  final String _selectSize = "2";
   final _txtText = TextEditingController(text: "Hello developer");
   bool _progress = false;
   String _msjprogress = "";
@@ -60,8 +60,11 @@ class MyAppState extends State<MyApp> {
       className: "XII IPA 2",
       paymentDate: _formatToday(),
       details: [
-        PaymentDetail(description: "SPP Bulan Oktober", amount: 250000),
-        PaymentDetail(description: "Uang Kegiatan", amount: 100000),
+        PaymentDetail(description: "SPP Bulan Oktober", amount: 2500),
+        PaymentDetail(
+          description: "Uang Kegiatan Perkemahan Sabtu dan minggu",
+          amount: 1000,
+        ),
         PaymentDetail(description: "Seragam Olahraga", amount: 150000),
       ],
       total: 500000,
@@ -458,6 +461,12 @@ class MyAppState extends State<MyApp> {
 
     List<int> bytes = [];
     bytes += generator.reset();
+    // menampilkan image dengan esc_pos_utils_plus
+    final ByteData data = await rootBundle.load('assets/mylogo.jpg');
+    final Uint8List bytesImage = data.buffer.asUint8List();
+    final Image? image = decodeImage(bytesImage);
+
+    bytes += generator.image(image!);
 
     // Header
     bytes += generator.text(
@@ -527,69 +536,5 @@ class MyAppState extends State<MyApp> {
     setState(() {
       _msj = printed ? "Struk berhasil dicetak" : "Gagal cetak struk";
     });
-  }
-
-  // ----------------- Helper: edit sample data -----------------
-  void _editSampleData(BuildContext context) {
-    final studentCtrl = TextEditingController(text: paymentData.studentName);
-    final nisCtrl = TextEditingController(text: paymentData.nis);
-    final kelasCtrl = TextEditingController(text: paymentData.className);
-    final totalCtrl = TextEditingController(
-      text: paymentData.total.toStringAsFixed(0),
-    );
-
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text("Edit Sample Data"),
-        content: SingleChildScrollView(
-          child: Column(
-            children: [
-              TextField(
-                controller: studentCtrl,
-                decoration: const InputDecoration(labelText: "Nama"),
-              ),
-              TextField(
-                controller: nisCtrl,
-                decoration: const InputDecoration(labelText: "NIS"),
-              ),
-              TextField(
-                controller: kelasCtrl,
-                decoration: const InputDecoration(labelText: "Kelas"),
-              ),
-              TextField(
-                controller: totalCtrl,
-                decoration: const InputDecoration(labelText: "Total (angka)"),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text("Batal"),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              setState(() {
-                paymentData = Payment(
-                  schoolName: paymentData.schoolName,
-                  studentName: studentCtrl.text,
-                  nis: nisCtrl.text,
-                  className: kelasCtrl.text,
-                  paymentDate: _formatToday(),
-                  details: paymentData.details, // keep details same for now
-                  total:
-                      double.tryParse(totalCtrl.text.replaceAll(",", "")) ??
-                      paymentData.total,
-                );
-              });
-              Navigator.pop(context);
-            },
-            child: const Text("Simpan"),
-          ),
-        ],
-      ),
-    );
   }
 }
