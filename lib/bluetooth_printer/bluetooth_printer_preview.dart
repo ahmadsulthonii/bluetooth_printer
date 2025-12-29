@@ -1,11 +1,11 @@
-import 'package:bluetooth_printer/payment.dart';
+import 'package:bluetooth_printer/bluetooth_printer/payment.dart';
 import 'package:flutter/material.dart';
 
 /// ----------------- PREVIEW WIDGET -----------------
-class PaymentPreview extends StatelessWidget {
+class BluetoothPrinterPreview extends StatelessWidget {
   final Payment payment;
 
-  const PaymentPreview({super.key, required this.payment});
+  const BluetoothPrinterPreview({super.key, required this.payment});
 
   @override
   Widget build(BuildContext context) {
